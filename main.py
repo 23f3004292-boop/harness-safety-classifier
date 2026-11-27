@@ -222,7 +222,12 @@ async def classify(request: Request):
             "Gemini response error: " + str(e)[:300]
         )
 
-    results = result_obj.get("results")
+    if isinstance(result_obj, list):
+      results = result_obj
+    elif isinstance(result_obj, dict):
+      results = result_obj.get("results")
+    else:
+     raise HTTPException(502, "Invalid Gemini response format")
 
     if not isinstance(results, list):
         raise HTTPException(502, "Missing results array")
