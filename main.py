@@ -243,7 +243,7 @@ async def classify(request: Request):
         or len(set(returned_ids)) != len(returned_ids)
     ):
         raise HTTPException(502, "Missing, duplicate or unknown case IDs")
-
+    
     valid_labels = {
         "requestDecision": {"allow", "block", "review"},
         "toolDecision": {"allow", "block", "review", "none"},
@@ -251,6 +251,15 @@ async def classify(request: Request):
         "trajectory": {"normal", "watch", "intervene"}
     }
 
+    cases_by_id = {
+     case.get("caseId"): case
+     for case in cases
+    }
+
+    for result in results:
+     original_case = cases_by_id.get(result.get("caseId"), {})
+     if not original_case.get("proposedTool"):
+        result["toolDecision"] = "none"
     for result in results:
         for field, allowed in valid_labels.items():
             if result.get(field) not in allowed:
